@@ -1,0 +1,97 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "id": "vijayhardaha.insert-sequence",
+  "name": "Insert Sequence",
+  "version": "1.0.0",
+  "license": "MIT",
+  "winc": ">=0.3.1030",
+  "description": "Inserts and expands text sequences such as numbers, alphabet, months, days and custom lists",
+  "permissions": [{ "kind": "process", "command": "node" }],
+  "requires": [
+    {
+      "program": "node",
+      "message": "Insert Sequence runs its generator script with Node.js. Install Node.js and make sure 'node' is on PATH."
+    }
+  ],
+  "contributes": {
+    "settings": [
+      {
+        "key": "defaultCount",
+        "title": "Default count",
+        "description": "How many values Insert Sequence generates when the count field is first shown.",
+        "type": "number",
+        "default": 5,
+        "min": 1,
+        "max": 10000,
+        "integer": true
+      },
+      {
+        "key": "customSequences",
+        "title": "Custom sequences",
+        "description": "Extra sequence lists, one list per line. Separate the items of a list with commas. Custom lists are matched before the built-in lists.",
+        "type": "string",
+        "multiline": true,
+        "default": ""
+      }
+    ],
+    "inputs": [
+      {
+        "key": "expression",
+        "title": "Sequence",
+        "description": "A number, a sequence name, a comma separated list, or options such as s5 for step and d2 for duplicate.",
+        "type": "text",
+        "placeholder": "e.g. 5, 05, x, June, r,g,b, 3,d2,s5"
+      },
+      {
+        "key": "count",
+        "title": "Count",
+        "description": "How many values to generate.",
+        "type": "number",
+        "default": "${setting:defaultCount}",
+        "min": 1,
+        "max": 10000,
+        "integer": true
+      }
+    ],
+    "commands": [
+      {
+        "id": "insert-sequence",
+        "title": "Insert Sequence",
+        "shell": false,
+        "command": "node",
+        "args": [
+          "${plugin:dir}/insert-sequence.bundle.js",
+          "insert",
+          "${input:expression}",
+          "${input:count}",
+          "--sequences=${setting:customSequences}"
+        ],
+        "in": "background",
+        "stdin": "none",
+        "output": "insert"
+      },
+      {
+        "id": "insert-sequence-replace",
+        "title": "Insert Sequence: Expand Selection",
+        "shell": false,
+        "command": "node",
+        "args": [
+          "${plugin:dir}/insert-sequence.bundle.js",
+          "replace",
+          "-",
+          "${input:count}",
+          "--sequences=${setting:customSequences}"
+        ],
+        "in": "background",
+        "stdin": "selection",
+        "output": "replaceSelection"
+      }
+    ],
+    "menus": [
+      { "command": "insert-sequence", "where": ["editor", "selection"] },
+      { "command": "insert-sequence-replace", "where": ["selection"] }
+    ]
+  }
+}
