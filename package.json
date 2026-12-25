@@ -1,0 +1,60 @@
+{
+  "name": "winc-insert-sequence",
+  "version": "1.0.0",
+  "description": "A Winc plugin for expanding and inserting sequences of text such as numbers, alphabet, named sequences, steps and duplicates.",
+  "type": "module",
+  "scripts": {
+    "build": "bun build plugins/insert-sequence/src/main.ts --target=node --format=cjs --minify --outfile=plugins/insert-sequence/insert-sequence.bundle.js",
+    "format": "prettier --write --log-level error .",
+    "format:check": "prettier --check --log-level error .",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:check": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest"
+  },
+  "author": {
+    "name": "Vijay Hardaha",
+    "url": "https://github.com/vijayhardaha"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/vijayhardaha/winc-insert-sequence",
+  "bugs": {
+    "url": "https://github.com/vijayhardaha/winc-insert-sequence/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vijayhardaha/winc-insert-sequence.git"
+  },
+  "keywords": [
+    "winc",
+    "winc-plugin",
+    "insert",
+    "sequence",
+    "insert sequence",
+    "text expansion"
+  ],
+  "devDependencies": {
+    "@eslint/compat": "^2.1.1",
+    "@eslint/js": "^10.0.1",
+    "@prettier/plugin-xml": "^3.4.2",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
+    "@vijayhardaha/dev-config": "^2.6.3",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-import-x": "^4.20.4",
+    "eslint-plugin-jsdoc": "^65.10.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}
