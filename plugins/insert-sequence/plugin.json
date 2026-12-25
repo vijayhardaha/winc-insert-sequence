@@ -87,11 +87,30 @@
         "in": "background",
         "stdin": "selection",
         "output": "replaceSelection"
+      },
+      {
+        "id": "insert-sequence-line-ends",
+        "title": "Insert Sequence at Line Ends",
+        "shell": false,
+        "command": "node",
+        "args": [
+          "${plugin:dir}/insert-sequence.bundle.js",
+          "line-ends",
+          "${input:expression}",
+          "${selection:startLine}",
+          "${selection:endLine}",
+          "${selection:endColumn}",
+          "--sequences=${setting:customSequences}"
+        ],
+        "in": "background",
+        "stdin": "document",
+        "output": "replaceDocument"
       }
     ],
     "menus": [
       { "command": "insert-sequence", "where": ["editor", "selection"] },
-      { "command": "insert-sequence-replace", "where": ["selection"] }
+      { "command": "insert-sequence-replace", "where": ["selection"] },
+      { "command": "insert-sequence-line-ends", "where": ["editor", "selection"] }
     ]
   }
 }
