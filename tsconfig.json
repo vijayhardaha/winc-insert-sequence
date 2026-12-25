@@ -1,0 +1,36 @@
+// =======================================================================
+// Typescript Configuration
+// =======================================================================
+// Purpose: Static type-checking and module resolution strategy for the
+//          repository, ensuring predictable behavior and strong typing
+//          across code.
+// Docs:    https://www.typescriptlang.org/tsconfig
+// =======================================================================
+
+{
+  "compilerOptions": {
+    // ----------------------------------------------------------------------
+    // Language & Module
+    // ----------------------------------------------------------------------
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022"],
+
+    // ----------------------------------------------------------------------
+    // Type Checking
+    // ----------------------------------------------------------------------
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+
+  // ---- Includes ----
+  // Files to include in the project type-checking scope
+  "include": ["plugins/**/src/**/*.ts", "plugins/**/test/**/*.ts", "vitest.config.ts", "vitest.setup.ts"],
+
+  // ---- Excludes ----
+  "exclude": ["node_modules", "build", "dist", "out", "coverage", "public"]
+}
