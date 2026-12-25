@@ -9,6 +9,7 @@ A declarative [Winc](https://winc.si/) plugin that inserts and expands text sequ
 - **Custom lists:** Inline lists separated by commas, colons or spaces, or reusable lists in settings.
 - **Step and duplicate options:** Control the step and how many times each value repeats.
 - **Insert or replace:** Insert generated lines at the cursor, or expand the selected expression in place.
+- **Line ends:** Append one value to the end of every line in a selected range.
 
 ## Commands
 
@@ -16,6 +17,7 @@ A declarative [Winc](https://winc.si/) plugin that inserts and expands text sequ
 | ----------------------------------- | ----------------------------------------------------------------------------------------- |
 | `Insert Sequence`                   | Asks for a sequence expression and count, then inserts the generated lines at the cursor. |
 | `Insert Sequence: Expand Selection` | Uses the selected text as the sequence expression and replaces the selection with output. |
+| `Insert Sequence at Line Ends`      | Appends one generated value to the end of every line in the selected range.               |
 
 The commands are available in the command palette and in the editor and selection context menus.
 
@@ -97,6 +99,10 @@ Then install the generated ZIP with **Add Plugin → Choose ZIP Archive**.
 Run **Insert Sequence** from the command palette or editor context menu, enter a sequence expression such as `5` or `Monday d2`, and set how many values to generate. The generated values are inserted at the cursor as separate lines.
 
 To expand text that is already in the editor, select it, run **Insert Sequence: Expand Selection**, and set the count. The selection is replaced with the generated lines.
+
+To put a sequence at the end of several lines, select the lines and run **Insert Sequence at Line Ends**. It generates one value per selected line.
+
+> Winc plugin commands only receive the primary selection, so extra cursors created in the editor are not sent to the plugin. Use **Insert Sequence at Line Ends** with a normal line selection for the equivalent per-line result.
 
 ## Settings
 

@@ -12,5 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Insert Sequence command that generates sequences from numbers, alphabet, built-in named lists and inline lists.
 - Step and duplicate options such as `s5`, `d2` and positional numbers in any order.
 - Expand Selection command that replaces selected text with the generated sequence.
+- Line Ends command that appends one generated value to each line in the selected range.
 - Custom sequences setting for reusable comma separated lists.
 - Winc plugin manifest, bundled runtime and documentation.
