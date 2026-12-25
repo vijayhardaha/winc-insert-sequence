@@ -13,7 +13,8 @@
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepare": "husky"
   },
   "author": {
     "name": "Vijay Hardaha",
@@ -37,6 +38,9 @@
     "text expansion"
   ],
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
     "@prettier/plugin-xml": "^3.4.2",
@@ -52,6 +56,7 @@
     "eslint-plugin-jsdoc": "^65.10.0",
     "eslint-plugin-prettier": "^5.5.7",
     "globals": "^17.15.1",
+    "husky": "^9.1.7",
     "prettier": "^3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.77.0",
