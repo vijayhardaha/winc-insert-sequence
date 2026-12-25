@@ -61,3 +61,59 @@ describe('runCli', () => {
     expect(() => runCli(['insert', 'zzz', '2', '--sequences='], '')).toThrow('Cannot build a sequence from "zzz".');
   });
 });
+
+describe('runCli line-ends mode', () => {
+  const document = ['.yarn/*', '!.yarn/patches', '!.yarn/plugins', '!.yarn/releases', '!.yarn/versions'].join('\n');
+
+  it('appends one value to each selected line', () => {
+    expect(runCli(['line-ends', '1', '1', '5', '16', '--sequences='], document)).toBe(
+      ['.yarn/*1', '!.yarn/patches2', '!.yarn/plugins3', '!.yarn/releases4', '!.yarn/versions5'].join('\n')
+    );
+  });
+
+  it('excludes the trailing line when the selection ends at column one', () => {
+    expect(runCli(['line-ends', '05', '1', '3', '1', '--sequences='], 'a\nb\nc')).toBe('a05\nb06\nc');
+  });
+
+  it('supports a single line selection', () => {
+    expect(runCli(['line-ends', 'x', '2', '2', '5', '--sequences='], 'a\nb\nc')).toBe('a\nbx\nc');
+  });
+
+  it('keeps carriage returns before the appended value', () => {
+    expect(runCli(['line-ends', '1', '1', '2', '10', '--sequences='], 'a\r\nb\r\n')).toBe('a1\r\nb2\r\n');
+  });
+
+  it('uses custom sequences', () => {
+    expect(runCli(['line-ends', 'Mon', '1', '1', '1', '--sequences=Monday, Funday'], 'a')).toBe('aMonday');
+  });
+
+  it('rejects an empty expression', () => {
+    expect(() => runCli(['line-ends', ' ', '1', '1', '1', '--sequences='], 'a')).toThrow(
+      'Enter a sequence expression, such as 1, x, June, r,g,b or 3,d2,s5.'
+    );
+  });
+
+  it('rejects an invalid expression', () => {
+    expect(() => runCli(['line-ends', 'zzz', '1', '1', '1', '--sequences='], 'a')).toThrow(
+      'Cannot build a sequence from "zzz".'
+    );
+  });
+
+  it('rejects invalid positions', () => {
+    expect(() => runCli(['line-ends', '1', '0', '1', '1', '--sequences='], 'a')).toThrow(
+      'Start line must be a positive whole number, got "0".'
+    );
+    expect(() => runCli(['line-ends', '1', '1', 'x', '1', '--sequences='], 'a')).toThrow(
+      'End line must be a positive whole number, got "x".'
+    );
+    expect(() => runCli(['line-ends', '1', '1', '1', '0', '--sequences='], 'a')).toThrow(
+      'End column must be a positive whole number, got "0".'
+    );
+  });
+
+  it('rejects a selection outside the document', () => {
+    expect(() => runCli(['line-ends', '1', '5', '5', '1', '--sequences='], 'a\nb')).toThrow(
+      'The selection is outside the document, which has 2 lines.'
+    );
+  });
+});
