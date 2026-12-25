@@ -15,3 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Line Ends command that appends one generated value to each line in the selected range.
 - Custom sequences setting for reusable comma separated lists.
 - Winc plugin manifest, bundled runtime and documentation.
+
+### Known limitations
+
+- Multi-cursor insertion is not supported because Winc currently passes only the primary selection to plugins. Development is paused until Winc provides access to all cursor positions or a suitable API.

@@ -2,6 +2,10 @@
 
 A declarative [Winc](https://winc.si/) plugin that inserts and expands text sequences such as numbers, alphabet, months, days and custom lists. Built using the [VSCodeExtensionInsertSequence](https://github.com/kuone314/VSCodeExtensionInsertSequence) extension as a reference.
 
+## Project status
+
+Development is paused while waiting for a way to access all editor cursor positions from Winc plugins. Winc currently passes only the primary selection, so the plugin cannot insert a sequence at multiple cursors like the VS Code reference extension. Work on multi-cursor support can resume when Winc exposes the additional cursor positions or a suitable API.
+
 ## Features
 
 - **Number sequences:** Count up from a number, with optional zero padding.
@@ -100,9 +104,7 @@ Run **Insert Sequence** from the command palette or editor context menu, enter a
 
 To expand text that is already in the editor, select it, run **Insert Sequence: Expand Selection**, and set the count. The selection is replaced with the generated lines.
 
-To put a sequence at the end of several lines, select the lines and run **Insert Sequence at Line Ends**. It generates one value per selected line.
-
-> Winc plugin commands only receive the primary selection, so extra cursors created in the editor are not sent to the plugin. Use **Insert Sequence at Line Ends** with a normal line selection for the equivalent per-line result.
+To put a sequence at the end of several lines, select the lines and run **Insert Sequence at Line Ends**. It generates one value per selected line. This operates on a single selected range; it does not support independent multi-cursor positions.
 
 ## Settings
 
