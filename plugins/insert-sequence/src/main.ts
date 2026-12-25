@@ -23,7 +23,7 @@ async function readStdin(): Promise<string> {
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const mode = argv[0] ?? '';
-  const stdinText = mode === 'replace' ? await readStdin() : '';
+  const stdinText = mode === 'replace' || mode === 'line-ends' ? await readStdin() : '';
 
   try {
     process.stdout.write(runCli(argv, stdinText));
