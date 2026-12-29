@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { planCursorEdits, sortSelectionsByAnchor } from '../src/cursor-edits';
+import { planCursorEdits, sortSelectionsByAnchor } from '../src/editor/cursor-edits';
 
 describe('planCursorEdits', () => {
   it('inserts one value at each cursor and preserves the resulting cursors', () => {

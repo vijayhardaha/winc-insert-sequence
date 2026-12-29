@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { BUILT_IN_SEQUENCES, findSequence, parseCustomSequences, sequenceSearchOrder } from '../src/sequences';
+import { BUILT_IN_SEQUENCES, findSequence, parseCustomSequences, sequenceSearchOrder } from '../src/sequence/sequences';
 
 describe('built-in sequences', () => {
   it('includes the alphabet, days and months', () => {

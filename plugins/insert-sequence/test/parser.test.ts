@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createGenerator, createListGenerator, createNumericGenerator, parseOptions } from '../src/parser';
+import { createGenerator, createListGenerator, createNumericGenerator, parseOptions } from '../src/sequence/parser';
 
 describe('parseOptions', () => {
   it('reads a typed step option', () => {
