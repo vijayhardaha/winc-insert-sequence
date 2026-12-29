@@ -1,6 +1,6 @@
 # Insert Sequence
 
-A [Winc](https://winc.si/) code plugin that inserts sequence values at editor cursors and selections. It follows the cursor-based workflow of [VSCodeExtensionInsertSequence](https://github.com/kuone314/VSCodeExtensionInsertSequence).
+A [Winc](https://winc.si/) code plugin for Winc 0.4.0 and later that inserts sequence values at every editor cursor or selected range. It follows the cursor-based workflow of [VSCodeExtensionInsertSequence](https://github.com/kuone314/VSCodeExtensionInsertSequence).
 
 ## Features
 
@@ -8,7 +8,7 @@ A [Winc](https://winc.si/) code plugin that inserts sequence values at editor cu
 - **Built-in sequences:** Alphabet, months, days, metasyntactic variables and dummy names.
 - **Custom lists:** Inline lists separated by commas, colons or spaces, or reusable lists in settings.
 - **Step and duplicate options:** Control the step and how many times each value repeats.
-- **Cursor-based insertion:** Insert exactly one generated value at each cursor or selected range.
+- **Cursor-based insertion:** Insert exactly one generated value at each cursor or selected range, with resulting cursors restored.
 
 ## Commands
 
@@ -134,4 +134,41 @@ This plugin is a Winc port of [VSCodeExtensionInsertSequence](https://github.com
 
 Keep this directory under `plugins/<directory>/` in the repository. The manifest declares the MIT license; the license text is in `LICENSE`.
 
-Run `bun run build` before packing to rebuild the code-plugin runtime from `src/main.ts`.
+## Development
+
+The plugin is written in TypeScript and bundled into `insert-sequence.bundle.js` from `src/main.ts`.
+
+### Prerequisites
+
+- [Bun](https://bun.sh/) for development scripts
+- Node.js on the `PATH` for running the plugin
+
+### Commands
+
+```sh
+bun install
+bun run test
+bun run test:coverage
+bun run typecheck
+bun run lint:check
+bun run format:check
+bun run build
+```
+
+### Source layout
+
+- `src/main.ts` — plugin entry and Winc message loop
+- `src/app/run-plugin.ts` — message dispatch and action error handling
+- `src/actions/insert-at-cursors.ts` — sequence prompt, edit planning and cursor restoration
+- `src/protocol/json-rpc.ts` — Content-Length framed JSON-RPC client
+- `src/editor/` — editor types, snapshot validation and cursor edit planning
+- `src/sequence/` — built-in sequences and sequence expression parser
+- `test/` — Vitest unit tests
+
+### Releasing
+
+1. Set the same version in `plugin.json` and `package.json`.
+2. Update `CHANGELOG.md`.
+3. Run the checks above and `bun run build`.
+4. Run `winc plugin check plugins/insert-sequence`.
+5. Run `winc plugin pack plugins/insert-sequence` to create the installable ZIP.
