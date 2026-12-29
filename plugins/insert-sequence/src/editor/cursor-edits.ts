@@ -83,16 +83,15 @@ export function planCursorEdits(
 }
 
 /**
- * Converts one-based line and Unicode-scalar column positions to JavaScript string offsets.
+ * Groups validated editor positions by line.
  *
- * @param {string} text Editor text.
- * @param {readonly EditorPosition[]} positions Positions to convert.
+ * @param {readonly EditorPosition[]} positions Positions to group.
  *
- * @returns {Map<string, number>} UTF-16 offsets keyed by line and column.
+ * @returns {Map<number, Set<number>>} Requested columns for each line.
  *
- * @throws {Error} When a position is outside the document or inside a surrogate pair.
+ * @throws {Error} When a position is not a positive whole number.
  */
-function mapPositionsToOffsets(text: string, positions: readonly EditorPosition[]): Map<string, number> {
+function collectPositionsByLine(positions: readonly EditorPosition[]): Map<number, Set<number>> {
   const requestsByLine = new Map<number, Set<number>>();
 
   for (const { line, column } of positions) {
@@ -105,8 +104,32 @@ function mapPositionsToOffsets(text: string, positions: readonly EditorPosition[
     requestsByLine.set(line, columns);
   }
 
-  const requestedLines = [...requestsByLine.keys()].sort((left, right) => left - right);
-  const ranges = new Map<number, { start: number; end: number }>();
+  return requestsByLine;
+}
+
+/**
+ * UTF-16 offset range of one line.
+ *
+ * @property {number} start - Offset of the first character on the line.
+ * @property {number} end - Offset just past the last character of the line.
+ */
+interface LineRange {
+  start: number;
+  end: number;
+}
+
+/**
+ * Finds the content offsets of the requested lines.
+ *
+ * @param {string} text Editor text.
+ * @param {readonly number[]} requestedLines Sorted one-based line numbers.
+ *
+ * @returns {Map<number, LineRange>} Offset range of each requested line.
+ *
+ * @throws {Error} When a requested line is outside the document.
+ */
+function lineRangesFor(text: string, requestedLines: readonly number[]): Map<number, LineRange> {
+  const ranges = new Map<number, LineRange>();
   let currentLine = 1;
   let lineStart = 0;
   let scanAt = 0;
@@ -128,6 +151,66 @@ function mapPositionsToOffsets(text: string, positions: readonly EditorPosition[
     ranges.set(requestedLine, { start: lineStart, end: lineEnd ?? text.length });
   }
 
+  return ranges;
+}
+
+/**
+ * Adds the UTF-16 offsets of requested columns on one line to a result map.
+ *
+ * @param {Map<string, number>} result Offsets keyed by line and column.
+ * @param {string} text Editor text.
+ * @param {number} line One-based line number.
+ * @param {LineRange} range Offset range of the line content.
+ * @param {ReadonlySet<number>} columns Requested one-based columns on the line.
+ *
+ * @throws {Error} When a requested column is outside the line.
+ */
+function addColumnOffsets(
+  result: Map<string, number>,
+  text: string,
+  line: number,
+  range: LineRange,
+  columns: ReadonlySet<number>
+): void {
+  const requestedColumns = [...columns].sort((left, right) => left - right);
+  const lineText = text.slice(range.start, range.end);
+  let textOffset = 0;
+  let scalarColumn = 1;
+
+  for (const requestedColumn of requestedColumns) {
+    while (scalarColumn < requestedColumn && textOffset < lineText.length) {
+      const codePoint = lineText.codePointAt(textOffset);
+
+      if (codePoint === undefined) {
+        break;
+      }
+
+      textOffset += codePoint > 0xffff ? 2 : 1;
+      scalarColumn += 1;
+    }
+
+    if (scalarColumn !== requestedColumn) {
+      throw new Error('Winc returned a column position outside the document.');
+    }
+
+    result.set(`${line}:${requestedColumn}`, range.start + textOffset);
+  }
+}
+
+/**
+ * Converts one-based line and Unicode-scalar column positions to JavaScript string offsets.
+ *
+ * @param {string} text Editor text.
+ * @param {readonly EditorPosition[]} positions Positions to convert.
+ *
+ * @returns {Map<string, number>} UTF-16 offsets keyed by line and column.
+ *
+ * @throws {Error} When a position is outside the document or inside a surrogate pair.
+ */
+function mapPositionsToOffsets(text: string, positions: readonly EditorPosition[]): Map<string, number> {
+  const requestsByLine = collectPositionsByLine(positions);
+  const requestedLines = [...requestsByLine.keys()].sort((left, right) => left - right);
+  const ranges = lineRangesFor(text, requestedLines);
   const result = new Map<string, number>();
 
   for (const [line, columns] of requestsByLine) {
@@ -137,51 +220,91 @@ function mapPositionsToOffsets(text: string, positions: readonly EditorPosition[
       throw new Error('Winc returned a line position outside the document.');
     }
 
-    const requestedColumns = [...columns].sort((left, right) => left - right);
-    const lineText = text.slice(range.start, range.end);
-    let textOffset = 0;
-    let scalarColumn = 1;
-
-    for (const requestedColumn of requestedColumns) {
-      while (scalarColumn < requestedColumn && textOffset < lineText.length) {
-        const codePoint = lineText.codePointAt(textOffset);
-
-        if (codePoint === undefined) {
-          break;
-        }
-
-        textOffset += codePoint > 0xffff ? 2 : 1;
-        scalarColumn += 1;
-      }
-
-      if (scalarColumn !== requestedColumn) {
-        throw new Error('Winc returned a column position outside the document.');
-      }
-
-      result.set(`${line}:${requestedColumn}`, range.start + textOffset);
-    }
+    addColumnOffsets(result, text, line, range, columns);
   }
 
   return result;
 }
 
 /**
- * Converts UTF-16 offsets to one-based line and Unicode-scalar column positions.
+ * Sorts unique offsets and validates that they fall inside the document.
  *
- * @param {string} text Updated editor text.
- * @param {readonly number[]} offsets Offsets to convert.
+ * @param {string} text Editor text.
+ * @param {readonly number[]} offsets Offsets to validate.
  *
- * @returns {EditorPosition[]} Positions in the same order as the input offsets.
+ * @returns {number[]} Sorted unique offsets.
  *
- * @throws {Error} When an offset is outside the document or inside a surrogate pair.
+ * @throws {Error} When an offset is outside the document.
  */
-function mapOffsetsToPositions(text: string, offsets: readonly number[]): EditorPosition[] {
+function validatedSortedOffsets(text: string, offsets: readonly number[]): number[] {
   const sortedOffsets = [...new Set(offsets)].sort((left, right) => left - right);
 
   if (sortedOffsets.some((offset) => !Number.isInteger(offset) || offset < 0 || offset > text.length)) {
     throw new Error('Could not calculate the resulting cursor positions.');
   }
 
+  return sortedOffsets;
+}
+
+/**
+ * Maps the sorted offsets that fall on one line to editor positions.
+ *
+ * @param {string} text Editor text.
+ * @param {readonly number[]} sortedOffsets Sorted unique offsets.
+ * @param {number} startIndex Index of the first offset on this line.
+ * @param {number} line One-based line number.
+ * @param {number} lineStart Offset where the line starts.
+ * @param {number} contentEnd Offset where the line content ends.
+ *
+ * @returns {{ positions: Map<number, EditorPosition>; nextIndex: number }} Positions on the line and the next offset index.
+ *
+ * @throws {Error} When an offset falls inside a surrogate pair.
+ */
+function collectLineOffsetPositions(
+  text: string,
+  sortedOffsets: readonly number[],
+  startIndex: number,
+  line: number,
+  lineStart: number,
+  contentEnd: number
+): { positions: Map<number, EditorPosition>; nextIndex: number } {
+  const positions = new Map<number, EditorPosition>();
+  let offsetIndex = startIndex;
+  let textOffset = lineStart;
+  let scalarCount = 0;
+
+  while (offsetIndex < sortedOffsets.length && sortedOffsets[offsetIndex] <= contentEnd) {
+    const offset = sortedOffsets[offsetIndex];
+
+    while (textOffset < offset) {
+      const codePoint = text.codePointAt(textOffset);
+
+      if (codePoint === undefined || textOffset + (codePoint > 0xffff ? 2 : 1) > offset) {
+        throw new Error('Could not calculate the resulting cursor position.');
+      }
+
+      textOffset += codePoint > 0xffff ? 2 : 1;
+      scalarCount += 1;
+    }
+
+    positions.set(offset, { line, column: scalarCount + 1 });
+    offsetIndex += 1;
+  }
+
+  return { positions, nextIndex: offsetIndex };
+}
+
+/**
+ * Maps sorted offsets to editor positions line by line.
+ *
+ * @param {string} text Editor text.
+ * @param {readonly number[]} sortedOffsets Sorted unique offsets inside the document.
+ *
+ * @returns {Map<number, EditorPosition>} Editor positions keyed by offset.
+ *
+ * @throws {Error} When an offset falls inside a line ending or a surrogate pair.
+ */
+function collectOffsetPositions(text: string, sortedOffsets: readonly number[]): Map<number, EditorPosition> {
   const positions = new Map<number, EditorPosition>();
   let offsetIndex = 0;
   let line = 1;
@@ -190,26 +313,13 @@ function mapOffsetsToPositions(text: string, offsets: readonly number[]): Editor
   while (offsetIndex < sortedOffsets.length) {
     const lineEnd = nextLineEnding(text, lineStart);
     const contentEnd = lineEnd ?? text.length;
-    let textOffset = lineStart;
-    let scalarCount = 0;
+    const lineResult = collectLineOffsetPositions(text, sortedOffsets, offsetIndex, line, lineStart, contentEnd);
 
-    while (offsetIndex < sortedOffsets.length && sortedOffsets[offsetIndex] <= contentEnd) {
-      const offset = sortedOffsets[offsetIndex];
-
-      while (textOffset < offset) {
-        const codePoint = text.codePointAt(textOffset);
-
-        if (codePoint === undefined || textOffset + (codePoint > 0xffff ? 2 : 1) > offset) {
-          throw new Error('Could not calculate the resulting cursor position.');
-        }
-
-        textOffset += codePoint > 0xffff ? 2 : 1;
-        scalarCount += 1;
-      }
-
-      positions.set(offset, { line, column: scalarCount + 1 });
-      offsetIndex += 1;
+    for (const [offset, position] of lineResult.positions) {
+      positions.set(offset, position);
     }
+
+    offsetIndex = lineResult.nextIndex;
 
     if (offsetIndex === sortedOffsets.length) {
       break;
@@ -228,6 +338,23 @@ function mapOffsetsToPositions(text: string, offsets: readonly number[]): Editor
     lineStart = nextLineStart;
     line += 1;
   }
+
+  return positions;
+}
+
+/**
+ * Converts UTF-16 offsets to one-based line and Unicode-scalar column positions.
+ *
+ * @param {string} text Updated editor text.
+ * @param {readonly number[]} offsets Offsets to convert.
+ *
+ * @returns {EditorPosition[]} Positions in the same order as the input offsets.
+ *
+ * @throws {Error} When an offset is outside the document or inside a surrogate pair.
+ */
+function mapOffsetsToPositions(text: string, offsets: readonly number[]): EditorPosition[] {
+  const sortedOffsets = validatedSortedOffsets(text, offsets);
+  const positions = collectOffsetPositions(text, sortedOffsets);
 
   return offsets.map((offset) => {
     const position = positions.get(offset);
