@@ -48,6 +48,30 @@ describe('sortSelectionsByAnchor', () => {
       { start: { line: 1, column: 2 }, end: { line: 1, column: 5 }, reversed: true },
     ]);
   });
+
+  it('uses the end position as the anchor of a reversed selection on the left', () => {
+    expect(
+      sortSelectionsByAnchor([
+        { start: { line: 1, column: 5 }, end: { line: 1, column: 1 }, reversed: true },
+        { start: { line: 1, column: 2 }, end: { line: 1, column: 2 } },
+      ])
+    ).toEqual([
+      { start: { line: 1, column: 5 }, end: { line: 1, column: 1 }, reversed: true },
+      { start: { line: 1, column: 2 }, end: { line: 1, column: 2 } },
+    ]);
+  });
+
+  it('sorts multiple reversed selections by their end positions', () => {
+    expect(
+      sortSelectionsByAnchor([
+        { start: { line: 2, column: 4 }, end: { line: 2, column: 2 }, reversed: true },
+        { start: { line: 1, column: 5 }, end: { line: 1, column: 1 }, reversed: true },
+      ])
+    ).toEqual([
+      { start: { line: 1, column: 5 }, end: { line: 1, column: 1 }, reversed: true },
+      { start: { line: 2, column: 4 }, end: { line: 2, column: 2 }, reversed: true },
+    ]);
+  });
 });
 
 describe('planCursorEdits line handling', () => {
@@ -88,5 +112,51 @@ describe('planCursorEdits ranges', () => {
         ['x', 'y']
       )
     ).toThrow('Winc returned overlapping selections; no edits were applied.');
+  });
+
+  it('keeps insertion order for identical cursors', () => {
+    const cursor = { start: { line: 1, column: 1 }, end: { line: 1, column: 1 } };
+
+    expect(planCursorEdits('a', [cursor, cursor], ['1', '2']).text).toBe('12a');
+  });
+});
+
+describe('planCursorEdits validation', () => {
+  it('rejects empty selections', () => {
+    expect(() => planCursorEdits('a', [], ['1'])).toThrow(
+      'The number of sequence values must match the editor selections.'
+    );
+  });
+
+  it('rejects a value count mismatch', () => {
+    const cursor = { start: { line: 1, column: 1 }, end: { line: 1, column: 1 } };
+
+    expect(() => planCursorEdits('a', [cursor], [])).toThrow(
+      'The number of sequence values must match the editor selections.'
+    );
+  });
+
+  it('rejects a range whose end is before its start', () => {
+    expect(() =>
+      planCursorEdits('abc', [{ start: { line: 1, column: 3 }, end: { line: 1, column: 1 } }], ['x'])
+    ).toThrow('Winc returned an invalid selection range.');
+  });
+
+  it('rejects non-positive or fractional positions', () => {
+    expect(() => planCursorEdits('a', [{ start: { line: 0, column: 1 }, end: { line: 0, column: 1 } }], ['x'])).toThrow(
+      'Winc returned a non-positive or fractional editor position.'
+    );
+  });
+
+  it('rejects a line outside the document', () => {
+    expect(() => planCursorEdits('a', [{ start: { line: 2, column: 1 }, end: { line: 2, column: 1 } }], ['x'])).toThrow(
+      'Winc returned a line position outside the document.'
+    );
+  });
+
+  it('rejects a column outside the line', () => {
+    expect(() => planCursorEdits('a', [{ start: { line: 1, column: 3 }, end: { line: 1, column: 3 } }], ['x'])).toThrow(
+      'Winc returned a column position outside the document.'
+    );
   });
 });
