@@ -1,32 +1,28 @@
 {
   "$schema": "https://winc.si/schema/plugin.schema.json",
   "manifestVersion": 1,
-  "type": "declarative",
+  "type": "code",
   "id": "vijayhardaha.insert-sequence",
   "name": "Insert Sequence",
   "version": "1.0.0",
   "license": "MIT",
-  "winc": ">=0.3.1030",
-  "description": "Inserts and expands text sequences such as numbers, alphabet, months, days and custom lists",
-  "permissions": [{ "kind": "process", "command": "node" }],
+  "winc": ">=0.4.0",
+  "description": "Inserts a sequence value at every editor cursor or selected range",
+  "permissions": [
+    { "kind": "process", "command": "node" },
+    { "kind": "file", "scope": "workspace" },
+    "edit",
+    "commands"
+  ],
   "requires": [
     {
       "program": "node",
-      "message": "Insert Sequence runs its generator script with Node.js. Install Node.js and make sure 'node' is on PATH."
+      "message": "Insert Sequence runs its code plugin with Node.js. Install Node.js and make sure 'node' is on PATH."
     }
   ],
+  "main": { "command": "node ${plugin:dir}/insert-sequence-code.bundle.js" },
   "contributes": {
     "settings": [
-      {
-        "key": "defaultCount",
-        "title": "Default count",
-        "description": "How many values Insert Sequence generates when the count field is first shown.",
-        "type": "number",
-        "default": 5,
-        "min": 1,
-        "max": 10000,
-        "integer": true
-      },
       {
         "key": "customSequences",
         "title": "Custom sequences",
@@ -36,81 +32,12 @@
         "default": ""
       }
     ],
-    "inputs": [
+    "buttons": [
       {
-        "key": "expression",
-        "title": "Sequence",
-        "description": "A number, a sequence name, a comma separated list, or options such as s5 for step and d2 for duplicate.",
-        "type": "text",
-        "placeholder": "e.g. 5, 05, x, June, r,g,b, 3,d2,s5"
-      },
-      {
-        "key": "count",
-        "title": "Count",
-        "description": "How many values to generate.",
-        "type": "number",
-        "default": "${setting:defaultCount}",
-        "min": 1,
-        "max": 10000,
-        "integer": true
+        "command": "main:vijayhardaha.insert-sequence.insert-at-cursors",
+        "where": "toolbar",
+        "title": "Insert Sequence"
       }
-    ],
-    "commands": [
-      {
-        "id": "insert-sequence",
-        "title": "Insert Sequence",
-        "shell": false,
-        "command": "node",
-        "args": [
-          "${plugin:dir}/insert-sequence.bundle.js",
-          "insert",
-          "${input:expression}",
-          "${input:count}",
-          "--sequences=${setting:customSequences}"
-        ],
-        "in": "background",
-        "stdin": "none",
-        "output": "insert"
-      },
-      {
-        "id": "insert-sequence-replace",
-        "title": "Insert Sequence: Expand Selection",
-        "shell": false,
-        "command": "node",
-        "args": [
-          "${plugin:dir}/insert-sequence.bundle.js",
-          "replace",
-          "-",
-          "${input:count}",
-          "--sequences=${setting:customSequences}"
-        ],
-        "in": "background",
-        "stdin": "selection",
-        "output": "replaceSelection"
-      },
-      {
-        "id": "insert-sequence-line-ends",
-        "title": "Insert Sequence at Line Ends",
-        "shell": false,
-        "command": "node",
-        "args": [
-          "${plugin:dir}/insert-sequence.bundle.js",
-          "line-ends",
-          "${input:expression}",
-          "${selection:startLine}",
-          "${selection:endLine}",
-          "${selection:endColumn}",
-          "--sequences=${setting:customSequences}"
-        ],
-        "in": "background",
-        "stdin": "document",
-        "output": "replaceDocument"
-      }
-    ],
-    "menus": [
-      { "command": "insert-sequence", "where": ["editor", "selection"] },
-      { "command": "insert-sequence-replace", "where": ["selection"] },
-      { "command": "insert-sequence-line-ends", "where": ["editor", "selection"] }
     ]
   }
 }

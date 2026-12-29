@@ -1,10 +1,10 @@
 {
   "name": "winc-insert-sequence",
   "version": "1.0.0",
-  "description": "A Winc plugin for expanding and inserting sequences of text such as numbers, alphabet, named sequences, steps and duplicates.",
+  "description": "A Winc code plugin that inserts a sequence value at every editor cursor or selected range.",
   "type": "module",
   "scripts": {
-    "build": "bun build plugins/insert-sequence/src/main.ts --target=node --format=cjs --minify --outfile=plugins/insert-sequence/insert-sequence.bundle.js",
+    "build": "bun build plugins/insert-sequence/src/code-plugin.ts --target=node --format=cjs --minify --outfile=plugins/insert-sequence/insert-sequence-code.bundle.js",
     "format": "prettier --write --log-level error .",
     "format:check": "prettier --check --log-level error .",
     "typecheck": "tsc --noEmit",
