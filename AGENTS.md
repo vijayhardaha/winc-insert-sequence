@@ -1,9 +1,9 @@
 # Agent notes
 
-## Project status
+## Multi-cursor implementation
 
-Development of this plugin is paused. The intended multi-cursor behavior is blocked because Winc currently passes only the primary selection to plugins; secondary cursor positions are unavailable.
+Winc 0.4.0 and later exposes all editor selections to code plugins. Multi-cursor support is implemented through `winc/getEditor`, `winc/applyEdit` and `winc/setSelection`.
 
-Do not implement multi-cursor support by guessing cursor positions or treating a single line selection as equivalent to multiple cursors. Resume investigating this feature only when Winc exposes all cursor positions or a suitable API. Keep the README and changelog clear about this limitation and the paused status.
+Do not guess cursor positions or treat a line-range selection as multiple cursors. Keep the manifest's minimum Winc version at 0.4.0 or later while using these APIs.
 
-Existing single-cursor sequence generation and line-range behavior are separate features and should remain unchanged unless specifically requested.
+This plugin only inserts sequence values at the editor's actual cursor or selection positions. Prompt for the pattern once and insert exactly one value per position; do not add count-based generation, whole-document row insertion or line-range commands unless specifically requested.
