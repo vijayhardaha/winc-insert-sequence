@@ -1,18 +1,4 @@
-/** A one-based editor position. */
-export type EditorPosition = Readonly<{ line: number; column: number }>;
-
-/** A Winc selection, with its endpoints ordered by document position. */
-export type EditorSelection = Readonly<{ start: EditorPosition; end: EditorPosition; reversed?: boolean }>;
-
-/** A text edit expressed in Winc editor positions. */
-export type CursorEdit = Readonly<{ start: EditorPosition; end: EditorPosition; text: string }>;
-
-/** Edits and collapsed selections after applying one value at each target selection. */
-export type CursorEditPlan = Readonly<{
-  edits: readonly CursorEdit[];
-  selections: readonly EditorSelection[];
-  text: string;
-}>;
+import type { CursorEditPlan, EditorPosition, EditorSelection } from './types';
 
 /**
  * Sorts selections by their anchor position, matching the upstream extension.
@@ -25,6 +11,7 @@ export function sortSelectionsByAnchor(selections: readonly EditorSelection[]): 
   return [...selections].sort((left, right) => {
     const leftAnchor = left.reversed ? left.end : left.start;
     const rightAnchor = right.reversed ? right.end : right.start;
+
     return leftAnchor.line - rightAnchor.line || leftAnchor.column - rightAnchor.column;
   });
 }

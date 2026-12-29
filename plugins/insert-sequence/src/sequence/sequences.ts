@@ -4,7 +4,10 @@
  * @property {readonly string[]} items - Sequence list that contains the match.
  * @property {number} index - Zero-based index of the first matching item.
  */
-export type MatchedSequence = { items: readonly string[]; index: number };
+export interface MatchedSequence {
+  items: readonly string[];
+  index: number;
+}
 
 /** Lowercase Latin alphabet used as a built-in sequence. */
 const ALPHABET_LOWER = [

@@ -6,7 +6,10 @@ import { findSequence, sequenceSearchOrder } from './sequences';
  * @property {number} skip - Amount added to the sequence position for each step.
  * @property {number} duplicate - Number of times each value is repeated.
  */
-export type SequenceOptions = { skip: number; duplicate: number };
+export interface SequenceOptions {
+  skip: number;
+  duplicate: number;
+}
 
 /**
  * Returns the generated value for a zero-based sequence index.
@@ -29,7 +32,21 @@ const OPTION_TYPES: readonly OptionType[] = ['skip', 'duplicate'];
  * @property {OptionType | null} type - Option the token sets, or null for a plain number.
  * @property {number} value - Numeric value written in the token.
  */
-type ParsedOptionToken = { type: OptionType | null; value: number };
+interface ParsedOptionToken {
+  type: OptionType | null;
+  value: number;
+}
+
+/**
+ * Step and duplicate settings with the number of consumed option tokens.
+ *
+ * @property {SequenceOptions} options - Step and duplicate settings.
+ * @property {number} consumed - Number of trailing tokens used as options.
+ */
+export interface ParsedOptions {
+  options: SequenceOptions;
+  consumed: number;
+}
 
 /**
  * Parses a single option token such as `s5`, `d2` or a plain number.
@@ -68,9 +85,9 @@ function parseOptionToken(token: string): ParsedOptionToken | null {
  *
  * @param {readonly string[]} tokens Tokens after the start token, in the order written.
  *
- * @returns {{ options: SequenceOptions; consumed: number }} The parsed options and the number of tokens consumed.
+ * @returns {ParsedOptions} The parsed options and the number of tokens consumed.
  */
-export function parseOptions(tokens: readonly string[]): { options: SequenceOptions; consumed: number } {
+export function parseOptions(tokens: readonly string[]): ParsedOptions {
   const typed = new Map<OptionType, number>();
   const untyped: number[] = [];
 
