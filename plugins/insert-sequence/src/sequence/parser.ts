@@ -6,11 +6,10 @@ import { findSequence, sequenceSearchOrder } from './sequences';
  * @property {number} skip - Amount added to the sequence position for each step.
  * @property {number} duplicate - Number of times each value is repeated.
  */
-export interface SequenceOptions {
+interface SequenceOptions {
   skip: number;
   duplicate: number;
 }
-
 /**
  * Returns the generated value for a zero-based sequence index.
  *
@@ -43,7 +42,7 @@ interface ParsedOptionToken {
  * @property {SequenceOptions} options - Step and duplicate settings.
  * @property {number} consumed - Number of trailing tokens used as options.
  */
-export interface ParsedOptions {
+interface ParsedOptions {
   options: SequenceOptions;
   consumed: number;
 }

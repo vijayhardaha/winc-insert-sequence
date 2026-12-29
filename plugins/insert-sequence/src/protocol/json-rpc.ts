@@ -19,7 +19,7 @@ export function isObject(value: unknown): value is JsonObject {
 }
 
 /** Reads Content-Length framed JSON-RPC messages from standard input. */
-export class MessageReader {
+class MessageReader {
   /** Async iterator over the standard input stream. */
   private readonly input = process.stdin[Symbol.asyncIterator]();
   /** Bytes received but not yet consumed as a message. */

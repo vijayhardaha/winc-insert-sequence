@@ -4,7 +4,7 @@
  * @property {readonly string[]} items - Sequence list that contains the match.
  * @property {number} index - Zero-based index of the first matching item.
  */
-export interface MatchedSequence {
+interface MatchedSequence {
   items: readonly string[];
   index: number;
 }

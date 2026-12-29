@@ -29,7 +29,7 @@ export interface EditorSelection {
  * @property {EditorPosition} end - End of the replaced range.
  * @property {string} text - Replacement text.
  */
-export interface CursorEdit {
+interface CursorEdit {
   start: EditorPosition;
   end: EditorPosition;
   text: string;
