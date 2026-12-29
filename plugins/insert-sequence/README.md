@@ -1,10 +1,6 @@
 # Insert Sequence
 
-A declarative [Winc](https://winc.si/) plugin that inserts and expands text sequences such as numbers, alphabet, months, days and custom lists. Built using the [VSCodeExtensionInsertSequence](https://github.com/kuone314/VSCodeExtensionInsertSequence) extension as a reference.
-
-## Project status
-
-Development is paused while waiting for a way to access all editor cursor positions from Winc plugins. Winc currently passes only the primary selection, so the plugin cannot insert a sequence at multiple cursors like the VS Code reference extension. Work on multi-cursor support can resume when Winc exposes the additional cursor positions or a suitable API.
+A [Winc](https://winc.si/) code plugin that inserts sequence values at editor cursors and selections. It follows the cursor-based workflow of [VSCodeExtensionInsertSequence](https://github.com/kuone314/VSCodeExtensionInsertSequence).
 
 ## Features
 
@@ -12,18 +8,15 @@ Development is paused while waiting for a way to access all editor cursor positi
 - **Built-in sequences:** Alphabet, months, days, metasyntactic variables and dummy names.
 - **Custom lists:** Inline lists separated by commas, colons or spaces, or reusable lists in settings.
 - **Step and duplicate options:** Control the step and how many times each value repeats.
-- **Insert or replace:** Insert generated lines at the cursor, or expand the selected expression in place.
-- **Line ends:** Append one value to the end of every line in a selected range.
+- **Cursor-based insertion:** Insert exactly one generated value at each cursor or selected range.
 
 ## Commands
 
-| Command                             | Description                                                                               |
-| ----------------------------------- | ----------------------------------------------------------------------------------------- |
-| `Insert Sequence`                   | Asks for a sequence expression and count, then inserts the generated lines at the cursor. |
-| `Insert Sequence: Expand Selection` | Uses the selected text as the sequence expression and replaces the selection with output. |
-| `Insert Sequence at Line Ends`      | Appends one generated value to the end of every line in the selected range.               |
+| Command           | Description                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `Insert Sequence` | Prompts for one pattern and inserts one generated value at each cursor, replacing each selected range. |
 
-The commands are available in the command palette and in the editor and selection context menus.
+The **Insert Sequence** action is available from the editor toolbar and can be bound to a shortcut under **Settings → Shortcuts → Plugins**. Winc 0.4.0 does not list code-plugin actions in the command palette or context menus, so the toolbar button and shortcut are the ways to run it.
 
 ## Sequence expressions
 
@@ -57,8 +50,11 @@ Named sequences are matched by prefix, case sensitively. The built-in lists are:
 
 ## Requirements
 
-- Winc 0.3.1030 or later
+- Winc 0.4.0 or later
 - Node.js on the `PATH`, declared through `requires` in `plugin.json`
+- Approval for the plugin's Node.js process, workspace file, editor edit and editor command permissions
+
+The workspace file permission lets the plugin read the active document text so it can calculate safe edits at each cursor.
 
 ### Installing Node.js
 
@@ -76,7 +72,7 @@ Repository: [https://github.com/vijayhardaha/winc-insert-sequence](https://githu
 git clone https://github.com/vijayhardaha/winc-insert-sequence.git
 ```
 
-In Winc, open **Settings → Plugins** and choose **Add Plugin → Load Development Plugin**, then select the `plugins/insert-sequence` folder inside the clone. When prompted, approve the `node` process permission.
+In Winc, open **Settings → Plugins** and choose **Add Plugin → Load Development Plugin**, then select the `plugins/insert-sequence` folder inside the clone. Review and approve the requested Node.js process, workspace file, editor edit and editor command permissions.
 
 ### From a Git URL
 
@@ -100,11 +96,7 @@ Then install the generated ZIP with **Add Plugin → Choose ZIP Archive**.
 
 ## Usage
 
-Run **Insert Sequence** from the command palette or editor context menu, enter a sequence expression such as `5` or `Monday d2`, and set how many values to generate. The generated values are inserted at the cursor as separate lines.
-
-To expand text that is already in the editor, select it, run **Insert Sequence: Expand Selection**, and set the count. The selection is replaced with the generated lines.
-
-To put a sequence at the end of several lines, select the lines and run **Insert Sequence at Line Ends**. It generates one value per selected line. This operates on a single selected range; it does not support independent multi-cursor positions.
+Run **Insert Sequence** from the editor toolbar and enter a pattern such as `5`, `Monday`, or `r,g,b`. The same pattern is used to generate exactly one value per editor cursor or selection, in document order. Selected text is replaced, and each cursor remains after its inserted value. The number of document rows does not determine the number of values; place a cursor on each row where a value should be inserted.
 
 ## Settings
 
@@ -112,7 +104,6 @@ Open **Settings → Plugins → Insert Sequence** to change these settings:
 
 | Setting                                  | Description                                                                                                                 |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Default count** (`defaultCount`)       | How many values are generated when the count field is first shown. Defaults to `5`.                                         |
 | **Custom sequences** (`customSequences`) | Extra sequence lists, one list per line with items separated by commas. Custom lists are matched before the built-in lists. |
 
 Example custom sequences:
@@ -124,7 +115,7 @@ small,medium,large
 
 ## Shortcuts
 
-After enabling the plugin, bind the commands under **Settings → Shortcuts** in the plugin section.
+After enabling the plugin, bind the **Insert Sequence** action under **Settings → Shortcuts → Plugins** in the plugin section, or click the **Insert Sequence** button on the editor toolbar.
 
 ## Platforms
 
@@ -143,4 +134,4 @@ This plugin is a Winc port of [VSCodeExtensionInsertSequence](https://github.com
 
 Keep this directory under `plugins/<directory>/` in the repository. The manifest declares the MIT license; the license text is in `LICENSE`.
 
-Run `bun run build` before packing to rebuild `insert-sequence.bundle.js` from `src/main.ts`.
+Run `bun run build` before packing to rebuild the code-plugin runtime from `src/code-plugin.ts`.
