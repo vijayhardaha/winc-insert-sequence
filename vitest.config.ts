@@ -13,11 +13,11 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   // ---- Test Runtime ----
   test: {
-    // Node environment for the plugin CLI and sorting utilities.
+    // Node environment for the plugin runtime and JSON-RPC client.
     environment: 'node',
 
-    // Reuse the module graph between test files. The plugin modules are pure,
-    // and this keeps cold starts fast.
+    // Reuse the module graph between test files. The plugin modules are
+    // deterministic, and this keeps cold starts fast.
     isolate: false,
 
     // Generous per-test budget for coverage instrumentation.
@@ -50,7 +50,7 @@ export default defineConfig({
       exclude: [
         'node_modules/',
         'plugins/**/src/main.ts',
-        'plugins/**/src/types.ts',
+        'plugins/**/src/**/types.ts',
         '**/*.d.ts',
         '**/*.test.ts',
         'vitest.config.ts',
