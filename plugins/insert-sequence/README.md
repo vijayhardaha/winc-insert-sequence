@@ -134,4 +134,4 @@ This plugin is a Winc port of [VSCodeExtensionInsertSequence](https://github.com
 
 Keep this directory under `plugins/<directory>/` in the repository. The manifest declares the MIT license; the license text is in `LICENSE`.
 
-Run `bun run build` before packing to rebuild the code-plugin runtime from `src/code-plugin.ts`.
+Run `bun run build` before packing to rebuild the code-plugin runtime from `src/main.ts`.
