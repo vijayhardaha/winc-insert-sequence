@@ -20,7 +20,7 @@
       "message": "Insert Sequence runs its code plugin with Node.js. Install Node.js and make sure 'node' is on PATH."
     }
   ],
-  "main": { "command": "node ${plugin:dir}/insert-sequence-code.bundle.js" },
+  "main": { "command": "node ${plugin:dir}/insert-sequence.bundle.js" },
   "contributes": {
     "settings": [
       {
