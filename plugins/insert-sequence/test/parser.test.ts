@@ -81,7 +81,7 @@ describe('createListGenerator', () => {
   });
 });
 
-describe('createGenerator', () => {
+describe('createGenerator values', () => {
   it('creates a numeric sequence', () => {
     const generator = createGenerator('5', []);
     expect(generator).not.toBeNull();
@@ -107,7 +107,9 @@ describe('createGenerator', () => {
     const generator = createGenerator('Mon', [['Monday', 'Funday']]);
     expect([0, 1].map((index) => generator?.(index))).toEqual(['Monday', 'Funday']);
   });
+});
 
+describe('createGenerator options', () => {
   it('reads typed options in any order', () => {
     const generator = createGenerator('3,d2,s5', []);
     expect([0, 1, 2, 3, 4].map((index) => generator?.(index))).toEqual(['3', '3', '8', '8', '13']);
@@ -133,7 +135,9 @@ describe('createGenerator', () => {
     const generator = createGenerator('3,5,2,1', []);
     expect([0, 1, 2].map((index) => generator?.(index))).toEqual(['3', '3', '3']);
   });
+});
 
+describe('createGenerator validation', () => {
   it('rejects empty input', () => {
     expect(createGenerator('   ', [])).toBeNull();
   });

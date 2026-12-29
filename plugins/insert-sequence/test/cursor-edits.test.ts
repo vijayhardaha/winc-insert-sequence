@@ -34,7 +34,9 @@ describe('planCursorEdits', () => {
       { start: { line: 2, column: 8 }, end: { line: 2, column: 8 } },
     ]);
   });
+});
 
+describe('sortSelectionsByAnchor', () => {
   it('sorts reversed selections by their anchor endpoint', () => {
     expect(
       sortSelectionsByAnchor([
@@ -46,7 +48,9 @@ describe('planCursorEdits', () => {
       { start: { line: 1, column: 2 }, end: { line: 1, column: 5 }, reversed: true },
     ]);
   });
+});
 
+describe('planCursorEdits line handling', () => {
   it('uses Unicode scalar columns and preserves CRLF line endings', () => {
     const plan = planCursorEdits(
       '😀a\r\nx',
@@ -63,7 +67,9 @@ describe('planCursorEdits', () => {
       { start: { line: 2, column: 3 }, end: { line: 2, column: 3 } },
     ]);
   });
+});
 
+describe('planCursorEdits ranges', () => {
   it('replaces selected ranges, including a selection spanning lines', () => {
     const plan = planCursorEdits('abc\ndef', [{ start: { line: 1, column: 2 }, end: { line: 2, column: 2 } }], ['x']);
 
