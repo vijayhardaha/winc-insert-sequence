@@ -179,12 +179,7 @@ function addColumnOffsets(
 
   for (const requestedColumn of requestedColumns) {
     while (scalarColumn < requestedColumn && textOffset < lineText.length) {
-      const codePoint = lineText.codePointAt(textOffset);
-
-      if (codePoint === undefined) {
-        break;
-      }
-
+      const codePoint = lineText.codePointAt(textOffset) as number;
       textOffset += codePoint > 0xffff ? 2 : 1;
       scalarColumn += 1;
     }
@@ -214,36 +209,56 @@ function mapPositionsToOffsets(text: string, positions: readonly EditorPosition[
   const result = new Map<string, number>();
 
   for (const [line, columns] of requestsByLine) {
-    const range = ranges.get(line);
-
-    if (range === undefined) {
-      throw new Error('Winc returned a line position outside the document.');
-    }
-
-    addColumnOffsets(result, text, line, range, columns);
+    addColumnOffsets(result, text, line, ranges.get(line) as LineRange, columns);
   }
 
   return result;
 }
 
 /**
- * Sorts unique offsets and validates that they fall inside the document.
+ * Sorts offsets and removes duplicates.
  *
- * @param {string} text Editor text.
- * @param {readonly number[]} offsets Offsets to validate.
+ * @param {readonly number[]} offsets Offsets to sort.
  *
  * @returns {number[]} Sorted unique offsets.
- *
- * @throws {Error} When an offset is outside the document.
  */
-function validatedSortedOffsets(text: string, offsets: readonly number[]): number[] {
-  const sortedOffsets = [...new Set(offsets)].sort((left, right) => left - right);
+function sortedUniqueOffsets(offsets: readonly number[]): number[] {
+  return [...new Set(offsets)].sort((left, right) => left - right);
+}
 
-  if (sortedOffsets.some((offset) => !Number.isInteger(offset) || offset < 0 || offset > text.length)) {
-    throw new Error('Could not calculate the resulting cursor positions.');
+/**
+ * One line's content range in an editor document.
+ *
+ * @property {number} start - Offset where the line content starts.
+ * @property {number} contentEnd - Offset where the line content ends.
+ */
+interface LineSlice {
+  start: number;
+  contentEnd: number;
+}
+
+/**
+ * Splits text into line content ranges.
+ *
+ * @param {string} text Editor text.
+ *
+ * @returns {LineSlice[]} Line ranges in document order.
+ */
+function lineSlices(text: string): LineSlice[] {
+  const slices: LineSlice[] = [];
+  let start = 0;
+
+  while (true) {
+    const lineEnd = nextLineEnding(text, start);
+
+    if (lineEnd === null) {
+      slices.push({ start, contentEnd: text.length });
+      return slices;
+    }
+
+    slices.push({ start, contentEnd: lineEnd });
+    start = lineEnd + lineEndingLength(text, lineEnd);
   }
-
-  return sortedOffsets;
 }
 
 /**
@@ -257,8 +272,6 @@ function validatedSortedOffsets(text: string, offsets: readonly number[]): numbe
  * @param {number} contentEnd Offset where the line content ends.
  *
  * @returns {{ positions: Map<number, EditorPosition>; nextIndex: number }} Positions on the line and the next offset index.
- *
- * @throws {Error} When an offset falls inside a surrogate pair.
  */
 function collectLineOffsetPositions(
   text: string,
@@ -277,12 +290,7 @@ function collectLineOffsetPositions(
     const offset = sortedOffsets[offsetIndex];
 
     while (textOffset < offset) {
-      const codePoint = text.codePointAt(textOffset);
-
-      if (codePoint === undefined || textOffset + (codePoint > 0xffff ? 2 : 1) > offset) {
-        throw new Error('Could not calculate the resulting cursor position.');
-      }
-
+      const codePoint = text.codePointAt(textOffset) as number;
       textOffset += codePoint > 0xffff ? 2 : 1;
       scalarCount += 1;
     }
@@ -301,19 +309,20 @@ function collectLineOffsetPositions(
  * @param {readonly number[]} sortedOffsets Sorted unique offsets inside the document.
  *
  * @returns {Map<number, EditorPosition>} Editor positions keyed by offset.
- *
- * @throws {Error} When an offset falls inside a line ending or a surrogate pair.
  */
 function collectOffsetPositions(text: string, sortedOffsets: readonly number[]): Map<number, EditorPosition> {
   const positions = new Map<number, EditorPosition>();
   let offsetIndex = 0;
-  let line = 1;
-  let lineStart = 0;
 
-  while (offsetIndex < sortedOffsets.length) {
-    const lineEnd = nextLineEnding(text, lineStart);
-    const contentEnd = lineEnd ?? text.length;
-    const lineResult = collectLineOffsetPositions(text, sortedOffsets, offsetIndex, line, lineStart, contentEnd);
+  for (const [index, slice] of lineSlices(text).entries()) {
+    const lineResult = collectLineOffsetPositions(
+      text,
+      sortedOffsets,
+      offsetIndex,
+      index + 1,
+      slice.start,
+      slice.contentEnd
+    );
 
     for (const [offset, position] of lineResult.positions) {
       positions.set(offset, position);
@@ -324,19 +333,6 @@ function collectOffsetPositions(text: string, sortedOffsets: readonly number[]):
     if (offsetIndex === sortedOffsets.length) {
       break;
     }
-
-    if (lineEnd === null) {
-      throw new Error('Could not calculate the resulting cursor positions.');
-    }
-
-    const nextLineStart = lineEnd + lineEndingLength(text, lineEnd);
-
-    if (sortedOffsets[offsetIndex] < nextLineStart) {
-      throw new Error('Could not calculate a cursor position inside a line ending.');
-    }
-
-    lineStart = nextLineStart;
-    line += 1;
   }
 
   return positions;
@@ -349,22 +345,12 @@ function collectOffsetPositions(text: string, sortedOffsets: readonly number[]):
  * @param {readonly number[]} offsets Offsets to convert.
  *
  * @returns {EditorPosition[]} Positions in the same order as the input offsets.
- *
- * @throws {Error} When an offset is outside the document or inside a surrogate pair.
  */
 function mapOffsetsToPositions(text: string, offsets: readonly number[]): EditorPosition[] {
-  const sortedOffsets = validatedSortedOffsets(text, offsets);
+  const sortedOffsets = sortedUniqueOffsets(offsets);
   const positions = collectOffsetPositions(text, sortedOffsets);
 
-  return offsets.map((offset) => {
-    const position = positions.get(offset);
-
-    if (position === undefined) {
-      throw new Error('Could not calculate a resulting cursor position.');
-    }
-
-    return position;
-  });
+  return offsets.map((offset) => positions.get(offset) as EditorPosition);
 }
 
 /**
